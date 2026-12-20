@@ -245,6 +245,9 @@
           grid-template-columns: 1fr;
           margin-top: 14px;
         }
+        .quiz {
+          overflow-anchor: none;
+        }
         .stats {
           margin: 12px 0;
         }
@@ -4105,6 +4108,10 @@
       }
       function check() {
         if (!selected || locked) return;
+        const quiz = window.matchMedia("(max-width: 760px)").matches
+          ? document.querySelector(".quiz")
+          : null;
+        const quizTop = quiz ? quiz.getBoundingClientRect().top : 0;
         locked = true;
         const q = session[idx],
           ok = selected === q.answer;
@@ -4130,12 +4137,18 @@
         if (c) c.disabled = true;
         $("next").classList.remove("hidden");
         $("next").focus({ preventScroll: true });
+        if (quiz) {
+          const restoreQuizPosition = () => {
+            window.scrollBy(0, quiz.getBoundingClientRect().top - quizTop);
+          };
+          restoreQuizPosition(); 
+          requestAnimationFrame(restoreQuizPosition);
+        }
       }
       function next() {
         if (idx < session.length - 1) {
           idx++;
           render();
-          window.scrollTo({ top: 0 });
           return;
         }
         const n = session.length,
